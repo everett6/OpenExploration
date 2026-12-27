@@ -105,11 +105,11 @@ precision mediump float; uniform vec4 color; out vec4 o; void main(){ float r=le
     const paint = () => {
       asked = false; if (!W || !H) return; const f = frame(); globe(f); siteXY.length = 0;
       if (S.show.traffic && sky.n) { moveTraffic(); const X = sky.X; place(sky, f, (i, o) => { o[0] = X[3 * i]; o[1] = X[3 * i + 1]; o[2] = X[3 * i + 2]; }); dots(sky, [.72, .74, .86, .55], 1.7); }
-      if (S.show.additions && pts.n) { pts.used.forEach((g, k) => { pts.c[k] = Math.cos(g.rate * S.t); pts.s[k] = Math.sin(g.rate * S.t); }); const { B, G, c, s } = pts; place(pts, f, (i, o) => { const j = 6 * i, x = c[G[i]], y = s[G[i]]; o[0] = B[j] * x + B[j + 3] * y; o[1] = B[j + 1] * x + B[j + 4] * y; o[2] = B[j + 2] * x + B[j + 5] * y; }); dots(pts, [.40, .90, .95, pts.n > 20000 ? .6 : .92], pts.n > 20000 ? 2 : 2.7); }
+      if (S.show.additions && pts.n) { pts.used.forEach((g, k) => { pts.c[k] = Math.cos(g.rate * S.t); pts.s[k] = Math.sin(g.rate * S.t); }); const { B, G, c, s } = pts; place(pts, f, (i, o) => { const j = 6 * i, x = c[G[i]], y = s[G[i]]; o[0] = B[j] * x + B[j + 3] * y; o[1] = B[j + 1] * x + B[j + 4] * y; o[2] = B[j + 2] * x + B[j + 5] * y; }); dots(pts, [.40, .90, .95, pts.n > 600000 ? .12 : pts.n > 60000 ? .4 : pts.n > 20000 ? .6 : .92], pts.n > 60000 ? 1.3 : pts.n > 20000 ? 2 : 2.7); }
       else pts.shown = 0;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.lineJoin = ctx.lineCap = "round";
       if (S.show.paths && S.layout) for (const n of S.traces) orbit(f, S.layout, n, "rgba(160,215,235,.38)", 1);
-      if (S.show.sites) for (const i of S.active) { const p = S.project(siteAt(S.sites[i]), f); if (p) { siteXY.push([i, p]); spot(p, i === S.site ? 6 : 4, "#FF5AB7", i === S.site ? "#fff" : "rgba(255,255,255,.75)"); } }
+      if (S.show.sites) S.sites.forEach((s, i) => { const p = S.project(siteAt(s), f), used = S.active.includes(i); if (p) { siteXY.push([i, p]); spot(p, i === S.site ? 6 : 4, used ? "#FF5AB7" : "#050F20", i === S.site ? "#fff" : used ? "rgba(255,255,255,.75)" : "#FF5AB7"); } });
       if (S.chosen !== null && S.layout) { orbit(f, S.layout, S.chosen, "#FFC463", 1.6); const p = S.project(S.where(S.layout, S.chosen), f); if (p) spot(p, 5, "#FFC463", "#fff"); }
       if (S.track) { const { at, time, out } = S.track, u = clamp(S.age / time, 0, 1), X = a => at(a).map(x => x / R), color = out ? "#76EAD6" : "#FFE066"; ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash([1, 6]); curve(f, k => X(time * (u + (1 - u) * k)), 80); ctx.setLineDash([]); ctx.lineWidth = 3; if (u > 0) curve(f, k => X(time * u * k), 80);
         for (const a of [0, time]) { const p = S.project(X(a), f); if (p) spot(p, 3.5, "#050F20", color); }

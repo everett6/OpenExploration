@@ -18,7 +18,7 @@
     const mine = ++ticket; stop(); say(ready || !next.layout ? "" : "Loading orbits…");
     let x; try { x = ready || (next.layout ? await fetchLayout(next.layout) : OE.make([])); } catch (e) { if (mine === ticket) say(e.message); return; } if (mine !== ticket) return;
     row = next; L = S.layout = x; S.hmax = Math.max(0, ...L.groups.map(g => g.h)); chosen = S.chosen = live = S.site = null; $("card").hidden = true; pick = {}; S.t = 0; crossing = null; say(L.count ? "" : row.status === "infeasible" ? "No layout satisfies this rule." : row.status === "unavailable" ? "The historical data for this case is not available." : row.count === 0 ? "This layout has no additions." : "This case has not been computed yet.");
-    S.active = row.sites || []; $("nsites").textContent = S.active.length || ""; if (row.status !== "imported") history.replaceState(null, "", "#case=" + row.id);
+    S.active = row.sites || []; $("nsites").textContent = S.active.length; if (row.status !== "imported") history.replaceState(null, "", "#case=" + row.id);
     side(); filters(); setTab(tab);
   }
 
@@ -82,7 +82,7 @@
     const d = facts([["Height", `${N(+r.altitude_km.toFixed(2))} km`], ["Orbit, slot", `${N(r.orbit)} of ${N(r.p_planes)}, ${N(r.slot)} of ${N(r.q_slots)}`], ["Inclination", tiltName(g)], ["Period", `${N(+r.period_s.toFixed(1))} s`], ["Node at start", r.node_deg.toFixed(3) + "°"], ["Phase at start", r.phase_deg.toFixed(3) + "°"]]); d.append(el("dt", "x, y, z now"), live);
     $("card").replaceChildren(el("h3", `Satellite ${N(r.id)}`), d, acts([["Focus", () => S.face(S.where(L, n))], ["Isolate orbit", () => { pick = { level: g.level, group: gi, plane: r.orbit }; filters(); }], ["Table row", () => { view(true); if (OE.rankIn(sel, n) < 0) { pick = {}; filters(); } page = Math.floor(OE.rankIn(sel, n) / 50); rows(true); }], ["Clear", clear]])); $("card").hidden = false; S.draw(); if (!$("table").hidden) rows();
   }
-  function chooseSite(i) { chosen = S.chosen = live = null; S.site = i; const s = meta.sites[i], ll = (v, a, b) => `${Math.abs(v).toFixed(1)}° ${v < 0 ? b : a}`; $("card").replaceChildren(el("h3", s.name), facts([["Country", s.country], ["Coordinates", `${ll(s.lat, "N", "S")}, ${ll(s.lon, "E", "W")}`], ["Launch attempts", `${N(s.attempts)} in 365 days`]]), acts([["Clear", clear]])); $("card").hidden = false; S.draw(); }
+  function chooseSite(i) { chosen = S.chosen = live = null; S.site = i; const s = meta.sites[i], ll = (v, a, b) => `${Math.abs(v).toFixed(1)}° ${v < 0 ? b : a}`; $("card").replaceChildren(el("h3", s.name), facts([["Country", s.country], ["Coordinates", `${ll(s.lat, "N", "S")}, ${ll(s.lon, "E", "W")}`], ["Launch attempts", `${N(s.attempts)} in 365 days`], ["Used in this case", S.active.includes(i) ? "Yes" : "No"]]), acts([["Clear", clear]])); $("card").hidden = false; S.draw(); }
   function clear() { chosen = S.chosen = live = S.site = null; $("card").hidden = true; S.draw(); if (!$("table").hidden) rows(); }
   S.onpick = h => h ? h.site !== undefined ? chooseSite(h.site) : choosePoint(h.n) : clear();
 
