@@ -1,0 +1,1 @@
+{"family": "reference", "id": "ref_46.2", "item": "46.2", "state": "feasible", "reason": "Largest one-family pattern with at least 1\u00b0 spacing among those with up to 2,600 planes and 360 positions per plane. A wider search may find a larger one.", "grid": "custom", "groups": [[700.0, 46.2, 2132, 1, 1772, 0.0, 0.0]], "capacity": 2132, "support": 0, "seconds": 0.0}

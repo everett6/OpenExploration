@@ -1,0 +1,1 @@
+{"family": "network", "id": "net_three_both_48h", "D": 5, "net": "three", "choice": "both", "hours": 48, "grid": "regional", "support": 262900, "c1": 191123, "state": "infeasible", "loss": null, "traffic_gaps": [0, 1, 0, 0, 0, 0, 0, 0], "seconds": 0.3}

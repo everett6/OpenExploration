@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.so
+Algorithm/original/write_csv
+Paper
+OpenExploration-viewer.zip
+# orbital records from CelesTrak and Space-Track: not redistributed
+Visualization/traffic.js
+Data/*
+!Data/cases/
+!Data/regional/
+!Data/wide/
+!Data/catalog.json
+!Data/diameter.json
+!Data/references.txt
+!Data/SHA256SUMS
+!Data/test_report.txt

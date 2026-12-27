@@ -1,0 +1,56 @@
+Sun Dec 27 12:31:10 AM UTC 2026
+== PASS  ../.venv/bin/python patterns.py
+short choices 726 marks 13656139 min separation km 20.0011 empty-sky maximum 1650959
+regional choices 639 marks 11958560 min separation km 20.01016 empty-sky maximum 1604094
+all pattern checks pass
+== PASS  (cd ../Data && sha256sum -c --quiet SHA256SUMS)
+== PASS  ../.venv/bin/python ../../paper/check_numbers.py
+35 of 35 statements in main.tex match the results
+== PASS  ../.venv/bin/python test_access.py
+64-subset example, endpoint and merging checks pass
+== PASS  ../.venv/bin/python test_engine.py screen 1
+screen vs brute force ok, contacts: 8
+== PASS  ../.venv/bin/python test_engine.py marks 2
+crossing vs brute force ok, intervals: 12 random contacts found: 392
+== PASS  ../.venv/bin/python test_axis.py 1
+short line vs brute force ok, contacts: 567
+== PASS  ../.venv/bin/python test_serve.py 1
+solver and one-opening search match enumeration; solvable cases: 54
+== PASS  ../.venv/bin/python test_original.py 1
+original search, rows, limits and row solver agree with enumeration; 289 of 300 designs were the minimum
+== PASS  ../.venv/bin/python local.py
+local search valid on 40 random problems; missed the minimum in 10
+== PASS  ../.venv/bin/python mixed.py
+full-cycle distance formula ok
+== PASS  ../.venv/bin/python attempts.py
+365 307 True 0 [] []
+180 146 True 0 [] []
+90 72 True 0 [] []
+30 27 True 0 [] []
+== PASS  ../.venv/bin/python check.py
+errors
+  0
+known improvements
+  0
+== PASS  ../.venv/bin/python replay.py 1 D10_r365_C7_w30
+ok D10_r365_C7_w30 seed 1: 189713 additions; closest existing object 8.89 km (limit 5.01), closest addition more than 200 km (limit 10.01), sites used ['Andoya', 'Plesetsk']; blocked control flight 6.80 km
+== PASS  ../.venv/bin/python replay.py 2 D20_r365_C7_w30
+ok D20_r365_C7_w30 seed 2: 178079 additions; closest existing object 27.83 km (limit 10.01), closest addition 17.48 km (limit 15.01), sites used ['Baikonur', 'Mahia']; blocked control flight 4.18 km
+== PASS  ../.venv/bin/python replay.py 3 D5_r30_C6_w60
+ok D5_r30_C6_w60 seed 3: 190707 additions; closest existing object 10.71 km (limit 2.51), closest addition 12.72 km (limit 7.51), sites used ['Hainan Commercial', 'Plesetsk', 'Taiyuan']; blocked control flight 0.22 km
+== PASS  ../.venv/bin/python export.py tables ring_3 incl_1 incl_6 D10_r365_C7_w30 D50_r0_C7_w30 ref_mean && node test_viewer.js ring_3 incl_1 incl_6 D10_r365_C7_w30 D50_r0_C7_w30 && node test_viewer.js ref_mean
+ok D50_r0_C7_w30 0 1 ms
+all viewer data checks pass
+ok ref_mean 2295000 3599 ms
+all viewer data checks pass
+== PASS  python3 test_browser.py layout camera
+ok layout
+ok camera
+== PASS  python3 test_browser.py playback
+ok playback
+== PASS  python3 test_browser.py select tables
+ok select
+ok tables
+== PASS  python3 test_browser.py fallback every
+ok fallback
+ok every

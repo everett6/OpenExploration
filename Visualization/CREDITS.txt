@@ -1,0 +1,8 @@
+Open Exploration viewer: sources and credits
+
+Launches, launch points and objects: Jonathan C. McDowell, General Catalog of Artificial Space Objects (GCAT), https://planet4589.org/space/gcat/, CC BY 4.0. Adapted: filtered, matched and rounded.
+Orbit elements: CelesTrak (https://celestrak.org) and SatChecker, IAU Centre for the Protection of the Dark and Quiet Sky (https://satchecker.cps.iau.org).
+Earth day map: Blue Marble Next Generation with topography and bathymetry, July 2004, NASA Earth Observatory (world.topo.bathy.200407.3x21600x10800.jpg).
+Earth night map: NASA Scientific Visualization Studio, item 2916 (https://svs.gsfc.nasa.gov/2916/).
+The day map was reduced to 8192 x 4096 and the night map to 4096 x 2048. Both were saved as JPEG.
+Code, computation scripts and tests were written with the assistance of Claude (Anthropic), an AI model, from the author's written specification.
