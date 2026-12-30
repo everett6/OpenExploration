@@ -12,7 +12,7 @@
 namespace additions {
 namespace projection_detail {
 
-constexpr double duration = 3700.0, last_start = 259200.0;
+constexpr double rise = RISE, slow = 1.0/RISE, duration = 1850.0/RISE, last_start = 259200.0;
 // Keep the original pilot constants at D=5. All four cases admit a
 // 30-second band. See Projection.md for the bounds at the widest clearance.
 constexpr double max_width = 30.000001;
@@ -101,12 +101,12 @@ void project(double radius, double inc, double node, double phase, double n,
 
     for (bool inbound : {false, true}) {
         const double sign = inbound ? -1.0 : 1.0;
-        const double age0 = 2 * (inbound ? 8383.135 - radius : radius - 6533.135);
-        const double first = std::max(0.0, lo - age0 - 2 * chord_cover);
-        const double last = std::min(p::last_start, hi - age0 + 2 * chord_cover);
+        const double age0 = p::slow * (inbound ? 8383.135 - radius : radius - 6533.135);
+        const double first = std::max(0.0, lo - age0 - p::slow * chord_cover);
+        const double last = std::min(p::last_start, hi - age0 + p::slow * chord_cover);
         if (first > last) continue;
         // At a given t the unconstrained optimum radial offset is -C/(2r).
-        const double center = std::clamp(best.t - age0 + sign * best.value / radius,
+        const double center = std::clamp(best.t - age0 + sign * best.value / (2 * p::rise * radius),
                                          first, last);
         for (bool inner : {false, true}) {
             const double threshold = clearance * clearance +
@@ -119,11 +119,11 @@ void project(double radius, double inc, double node, double phase, double n,
                 if (a > b) return false;
                 return p::minimum(a, b, [&](double t) -> p::Jet {
                     const auto c = chord(t);
-                    const double dr = sign * 0.5 * ((t - d) - age0);
+                    const double dr = sign * p::rise * ((t - d) - age0);
                     const double scale = 1 + dr / radius;
                     return {dr * dr + scale * c.value,
-                            scale * c.first + sign * (dr + 0.5 * c.value / radius),
-                            scale * c.second + sign * c.first / radius + 0.5};
+                            scale * c.first + sign * p::rise * (2 * dr + c.value / radius),
+                            scale * c.second + 2 * sign * p::rise * c.first / radius + 2 * p::rise * p::rise};
                 }).value <= threshold;
             };
             if (!accepts(center)) continue;

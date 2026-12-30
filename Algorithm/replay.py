@@ -3,7 +3,7 @@ No interval code decides anything here; it only suggests which site to fly from.
 import json, sys
 import numpy as np
 from sgp4.api import SatrecArray
-from patterns import R, SID
+from patterns import R, RISE, SID
 from data import DATA, FR, JD, SITES, site_array, tracks
 from access import Case, spoiled, H
 argv, sys.argv = sys.argv, sys.argv[:1]                                        # test_engine reads its own arguments
@@ -15,7 +15,7 @@ rng = np.random.default_rng(int(sys.argv[1])); G, m, off, first = F.grid("region
 
 
 def flight(site, dr, d, a):
-    h = 155 + .5 * a if dr else 2005 - .5 * a; L = site[1] + site[2] + 2 * np.pi * (d + a) / SID; return (R + h)[:, None] * np.stack([np.cos(site[0]) * np.cos(L), np.cos(site[0]) * np.sin(L), np.full_like(a, np.sin(site[0]))], 1)
+    h = 155 + RISE * a if dr else 2005 - RISE * a; L = site[1] + site[2] + 2 * np.pi * (d + a) / SID; return (R + h)[:, None] * np.stack([np.cos(site[0]) * np.cos(L), np.cos(site[0]) * np.sin(L), np.full_like(a, np.sin(site[0]))], 1)
 
 
 def pass_by(x0, x1):
@@ -25,12 +25,12 @@ def pass_by(x0, x1):
 
 def closest(site, dr, d, pats, keep):
     """Smallest center distance on one flight: (existing objects, additions)."""
-    lo = [np.inf, np.inf]; A = np.arange(0, 3701, STEP); V = flight(site, dr, d, A); P = lambda s, a: s.sgp4(np.full(len(a), JD), FR + (d + a) / 86400)
+    lo = [np.inf, np.inf]; A = np.arange(0, 1850 / RISE + 1, STEP); V = flight(site, dr, d, A); P = lambda s, a: s.sgp4(np.full(len(a), JD), FR + (d + a) / 86400)
     for k in range(0, len(A), 20):
         e, x, _ = P(sats, A[k:k + 20]); y = x - V[None, k:k + 20]; q = np.where(e == 0, (y * y).sum(2), np.inf)
-        for i, j in zip(*np.nonzero(q < (STEP / 2 * 16 + 30)**2)): a = np.clip(A[k + j] + np.arange(-STEP / 2, STEP / 2 + 1), 0, 3700); a = np.unique(a); _, x1, _ = all_[i].sgp4_array(np.full(len(a), JD), FR + (d + a) / 86400); z = x1 - flight(site, dr, d, a); lo[0] = min(lo[0], pass_by(z[:-1], z[1:]))
+        for i, j in zip(*np.nonzero(q < (STEP / 2 * 16 + 30)**2)): a = np.clip(A[k + j] + np.arange(-STEP / 2, STEP / 2 + 1), 0, 1850 / RISE); a = np.unique(a); _, x1, _ = all_[i].sgp4_array(np.full(len(a), JD), FR + (d + a) / 86400); z = x1 - flight(site, dr, d, a); lo[0] = min(lo[0], pass_by(z[:-1], z[1:]))
     for g in pats:
-        a0 = 2 * (m[g, 0] - 155) if dr else 2 * (2005 - m[g, 0]); a = np.clip(a0 + np.arange(-26, 27.0), 0, 3700); a = np.unique(a); V = flight(site, dr, d, a); k = keep[g]; old = None
+        a0 = (m[g, 0] - 155) / RISE if dr else (2005 - m[g, 0]) / RISE; a = np.clip(a0 + np.arange(-26, 27.0), 0, 1850 / RISE); a = np.unique(a); V = flight(site, dr, d, a); k = keep[g]; old = None
         for v, t in zip(V, a):
             x = all_marks(m[g], d + t)[k] - v
             if old is not None: i = np.flatnonzero((x * x).sum(1) < 40000); lo[1] = min(lo[1], pass_by(old[i], x[i]) if len(i) else np.inf)

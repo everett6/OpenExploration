@@ -25,7 +25,7 @@ const file = b => new Blob([b]), fails = async (p, re) => { await assert.rejects
     console.log("ok", id, L.count, Date.now() - t, "ms");
   }
   const g = OE.make([{ level: 0, h: 500, i: 53, p: 72, q: 22, f: 1, O: 0, U: 0, n: 1584 }]); for (let n = 0; n < 1584; n++) { const b = OE.basis(g.groups[0], n); for (const [x, y] of [[b[2], 0], [b[5], 0]]) assert(Math.abs(x) <= Math.sin(53 * Math.PI / 180) + 1e-12); const r = Math.hypot(b[0], b[1], b[2]); assert(Math.abs(r - 1) < 1e-12 && Math.abs(b[0] * b[3] + b[1] * b[4] + b[2] * b[5]) < 1e-12); }
-  const c = OE.data.cases.find(c => c.clock === "regional"), m = OE.data.meta; for (const [out, h] of [[true, 1155], [false, 1005]]) for (let s = 0; s < 35; s++) { const k = OE.track(c, s, out, m); assert.equal(k.height(2000), h); assert(Math.abs(Math.hypot(...k.at(2000)) - OE.R - h) < 1e-6); }
+  const c = OE.data.cases.find(c => c.clock === "regional"), m = OE.data.meta; for (const [out, h] of [[true, 1315], [false, 845]]) for (let s = 0; s < 35; s++) { const k = OE.track(c, s, out, m); assert.equal(k.height(2000), h); assert(Math.abs(Math.hypot(...k.at(2000)) - OE.R - h) < 1e-6); }
   assert.deepEqual([0, 1, 2].map(k => { const t = OE.track({ clock: "ring" }, k, true, m); return Math.round(Math.hypot(...t.at(10)) - OE.R); }), [500, 500, 500]);
   console.log("all viewer data checks pass");
 })().catch(e => { console.error(e); process.exit(1); });

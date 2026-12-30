@@ -55,7 +55,7 @@
   <aside id="side" aria-label="Settings">
     <div class="row"><span class="cap">Scenario</span><button id="browse" class="link">Browse all 840 ›</button></div>
     <select id="family" aria-label="Scenario group"></select>
-    <div id="regional"><label>Access requirement<select id="rule"></select></label><div class="two"><label>Corridor diameter<select id="D"></select></label><label>Launch points<select id="roster"></select></label></div><label>Uninterrupted start window<select id="w"></select></label></div>
+    <div id="regional"><label>Access rule<select id="rule"></select></label><div class="two"><label>Corridor diameter<select id="D"></select></label><label>Launch sites<select id="roster"></select></label></div><label>Window length<select id="w"></select></label></div>
     <label id="other" hidden>Case<select id="case"></select></label>
     <div id="result"><div class="row"><span>Additional satellites</span><span id="status"></span></div><b id="count"></b><div class="row"><small id="gap"></small><button id="details" class="link">Details ›</button></div></div>
     <hr>
@@ -70,7 +70,7 @@
     </div>
     <div id="paneCross" role="tabpanel" aria-labelledby="tabCross" hidden>
       <p id="crossText" class="note"></p>
-      <div id="crossBox"><label><span id="siteLabel">Launch point</span><select id="site"></select></label><label>Direction of travel<select id="way"><option value="out">Outward · leaving Earth</option><option value="in">Inward · returning to Earth</option></select></label><button id="cross" class="main">Start crossing</button><p class="note">The solid line shows the path traveled. Dots show the path ahead. This preview starts at time zero and does not check the departure for conflicts.</p></div>
+      <div id="crossBox"><label><span id="siteLabel">Launch site</span><select id="site"></select></label><label>Direction of travel<select id="way"><option value="out">Outward · leaving Earth</option><option value="in">Inward · returning to Earth</option></select></label><button id="cross" class="main">Start crossing</button><p class="note">The solid line shows the path traveled. Dots show the path ahead. This preview starts at time zero and does not check the departure for conflicts.</p></div>
     </div>
     <div class="switches"><label><i class="dot pink"></i><span>Launch sites <span id="nsites"></span></span><input id="sSites" type="checkbox" role="switch" checked></label><label><span>Orbit paths</span><input id="sPaths" type="checkbox" role="switch" checked></label><label><i class="dot"></i><span>Additions</span><input id="sAdd" type="checkbox" role="switch" checked></label><label><i class="dot gray"></i><span>Existing traffic</span><input id="sTraffic" type="checkbox" role="switch"></label></div>
   </aside>
@@ -81,7 +81,7 @@
 <template id="helpText">
   <p>This viewer shows how many satellites fit into low Earth orbit while launch and return windows stay open. Each case is one computed layout. Pick a case on the left, then turn the globe.</p>
   <h3>Controls</h3><p>Drag or use the arrow keys to rotate. Scroll, pinch or press + and − to zoom. Home resets the view. Click a satellite or a pink launch site to read about it. Solid sites are used by the case on screen; hollow sites are not. Escape clears the selection.</p>
-  <h3>What the labels mean</h3><dl><dt>Exact</dt><dd>Proven maximum for the offered orbit patterns and the data used.</dd><dt>Bounded</dt><dd>The layout works. The true maximum lies between its count and the shown upper limit.</dd><dt>Feasible</dt><dd>The layout works, with no useful upper limit.</dd><dt>Infeasible</dt><dd>Existing objects alone already break the rule.</dd><dt>Illustrative</dt><dd>Geometry only, without traffic or access rules.</dd><dt>Unavailable</dt><dd>The historical data needed no longer exists.</dd><dt>Pending</dt><dd>Not computed yet. This says nothing about the answer.</dd></dl>
+  <h3>What the labels mean</h3><dl><dt>Exact</dt><dd>Proven maximum for the offered orbit patterns and the data used.</dd><dt>Bounded</dt><dd>The layout works. The true maximum lies between its count and the ceiling.</dd><dt>Feasible</dt><dd>The layout works, with no useful ceiling.</dd><dt>Infeasible</dt><dd>Existing objects alone already break the rule.</dd><dt>Illustrative</dt><dd>Geometry only, without traffic or access rules.</dd><dt>Unavailable</dt><dd>The historical data needed no longer exists.</dd><dt>Pending</dt><dd>Not computed yet. This says nothing about the answer.</dd></dl>
   <h3>Limits</h3><p>Additions fly on ideal circular orbits. Existing traffic on screen is approximate and for display only; the study itself used SGP4. The globe draws a sample unless you choose Draw all, while tables and counts always include every satellite. Flight previews do not certify clearance.</p>
   <h3>Credits</h3><p>Launch and object catalog: Jonathan McDowell, General Catalog of Artificial Space Objects (planet4589.org, CC BY 4.0). Orbit elements: CelesTrak and SatChecker (IAU CPS). Earth images: NASA Earth Observatory (Blue Marble Next Generation) and NASA Scientific Visualization Studio, item 2916. The code was written with the help of Claude, an AI model by Anthropic.</p>
 </template>

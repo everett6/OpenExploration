@@ -6,7 +6,7 @@ os.environ["OMP_NUM_THREADS"] = "1"
 import numpy as np
 from sgp4.api import SatrecArray
 from data import DATA, JD, FR, tracks
-from patterns import R, MU, ROWS, height
+from patterns import R, MU, RISE, ROWS, height
 import engine as E
 
 S = DATA / "screen"; NT = 879; T = np.arange(NT) * 10.0; X0 = np.zeros((1, 3))
@@ -35,7 +35,7 @@ PATHS = [(72, 18, 7.1), (145, -55, 7.4), (253.37, 122, 6.9)]; R0 = R + 500
 def path(k, a):
     al, be, v = np.radians(PATHS[k][0]), np.radians(PATHS[k][1]), PATHS[k][2]; c, s = np.cos(np.radians(53)), np.sin(np.radians(53)); rot = np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
     P = rot @ [np.cos(al), np.sin(al), 0]; Q = rot @ [-np.sin(al) * np.cos(be), np.cos(al) * np.cos(be), np.sin(be)]; s = np.asarray(a) - 10
-    return (R0 + .5 * s)[..., None] * (np.cos(s * v / R0)[..., None] * P + np.sin(s * v / R0)[..., None] * Q)
+    return (R0 + RISE * s)[..., None] * (np.cos(s * v / R0)[..., None] * P + np.sin(s * v / R0)[..., None] * Q)
 
 
 def ring_marks():
@@ -85,7 +85,7 @@ def mark_work(j):
 if __name__ == "__main__":
     t0 = time.time(); TR, _ = tracks(); LV, M = wide_menu(); OFF = np.r_[0, np.cumsum(M[:, 2] * M[:, 3])].astype(np.int64)
     print("wide level-pattern choices", len(M), "(page 12 expects 13,926); marks", OFF[-1], flush=True); assert len(M) == 13926
-    E.clock(5760, 3020, 495, 0); clear = np.zeros(OFF[-1], bool); jobs = [range(i, min(i + 24, len(TR))) for i in range(0, len(TR), 24)]; cuts = np.searchsorted(LV, range(0, 76, 15)); got = []
+    E.clock(5760, 1510 / RISE, 495, 0); clear = np.zeros(OFF[-1], bool); jobs = [range(i, min(i + 24, len(TR))) for i in range(0, len(TR), 24)]; cuts = np.searchsorted(LV, range(0, 76, 15)); got = []
     for PART in zip(cuts[:-1], cuts[1:]):                                        # five batches of heights keep memory near 0.5 GB
         a, b = OFF[PART[0]], OFF[PART[1]]; np.full(b - a, np.inf).tofile(SHM)
         with get_context("fork").Pool(int(sys.argv[1])) as p: got += [x for x in p.imap_unordered(track_work, jobs) if x]

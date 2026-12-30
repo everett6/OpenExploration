@@ -2,13 +2,13 @@
 import ctypes as C, os, subprocess
 from pathlib import Path
 import numpy as np
-from patterns import menu
+from patterns import menu, RISE
 
 _d = Path(__file__).resolve().parent
-_so, _src = _d / "libcontact.so", [_d / "engine.cpp", *(_d / "original").glob("*project.*"), *(_d / "original").glob("*.hpp")]
+_so, _src = _d / "libcontact.so", [_d / "engine.cpp", _d / "patterns.py", *(_d / "original").glob("*project.*"), *(_d / "original").glob("*.hpp")]
 if not _so.exists() or _so.stat().st_mtime < max(f.stat().st_mtime for f in _src):
     t, o = _d / f"libcontact.{os.getpid()}.tmp", _d / f"project.{os.getpid()}.o"    # renamed when finished: another program may be loading the old one
-    g = ["g++", "-O3", "-march=native", "-std=c++17", "-fPIC", "-ffp-contract=off"]  # the proven intervals need plain IEEE arithmetic
+    g = ["g++", "-O3", f"-DRISE={RISE}", "-march=native", "-std=c++17", "-fPIC", "-ffp-contract=off"]  # the proven intervals need plain IEEE arithmetic
     subprocess.run([*g, "-c", _d / "original/project.cpp", "-o", o], check=True); subprocess.run([*g, "-shared", _d / "engine.cpp", o, "-o", t], check=True); o.unlink(); t.replace(_so)
 L = C.CDLL(str(_so))
 HIT = np.dtype([("id", "i4"), ("site", "i4"), ("dir", "i4"), ("ic", "i4"), ("lo", "f8"), ("hi", "f8")])
@@ -48,7 +48,7 @@ def catalog(X, ids, deg, gmst):
 
 
 def clock(h, age, low, spin):
-    """Regional default: 259200, 3700, 155, 2 pi/86164. Short grid: 5760, 3020, 495, 0."""
+    """Regional default: 259200, 1850/RISE, 155, 2 pi/86164. Short grid: 5760, 1510/RISE, 495, 0."""
     L.clock_(*map(C.c_double, (h, age, low, spin)))
 
 

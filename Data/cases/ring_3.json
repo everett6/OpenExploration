@@ -1,1 +1,1 @@
-{"family": "ring", "id": "ring_3", "stage": 3, "D": 5, "grid": "ring", "support": 5780, "c1": 377, "layout": [0], "state": "exact", "loss": 0, "start": 2988.1514119437406, "room": 104.33098668811954, "removed": [], "capacity": 377, "seconds": 0.0}
+{"family": "ring", "id": "ring_3", "stage": 3, "D": 5, "grid": "ring", "support": 5780, "c1": 377, "layout": [0], "state": "exact", "loss": 0, "start": 2988.151418231866, "room": 104.33324644576305, "removed": [], "capacity": 377, "seconds": 0.0}

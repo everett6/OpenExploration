@@ -17,14 +17,16 @@ Every case has a status in `Data/catalog.json` and in the viewer:
 - **infeasible**: existing objects alone already break the rule
 - **illustrative**, **unavailable**, **pending**: geometry only, historical data missing, not computed
 
-Main case (10 km corridor, 22 sites, one common site, 30 s windows): 189,713 additions here, and no layout can exceed 189,728. The original study had 186,397.
+Main case (10 km corridor, 22 sites, same-site rule, 30 s windows): 190,245 additions here, and no layout can exceed 190,294. The original study had 186,397, with a crossing speed of 0.5 km/s.
 
-Final status of the 840 cases: 452 exact, 156 bounded, 107 feasible, 113 infeasible, 10 unavailable, 2 illustrative.
+The crossing speed is 0.58 km/s, the average speed of a Hohmann transfer between 155 and 2,005 km. It is set by `RISE` in `Algorithm/patterns.py`.
 
-One common site (C7), 160 cases: 43 exact, 61 bounded, 56 infeasible here; 82, 16 and 62 in the original study. Two differences matter:
-- At 5 and 10 km the original study reports proven maximums. Here 43 of 80 are proven; the others are valid layouts with an upper limit, so do not call them maximums.
-- At 20 km with 22 sites and 30 s windows this data allows 178,079 additions; the original study finds that case impossible because of about
-  25 seconds of blocked starts. That verdict depends on the exact input files.
+Final status of the 840 cases: 451 exact, 161 bounded, 107 feasible, 109 infeasible, 10 unavailable, 2 illustrative.
+
+Same-site rule (C7), 160 cases: 34 exact, 69 bounded, 57 infeasible here; 82, 16 and 62 in the original study. Two differences matter:
+- At 5 and 10 km the original study reports proven maximums. Here 34 of 80 are proven; the others are valid layouts with an upper limit, so do not call them maximums.
+- At 20 km with 22 sites and 30 s windows this model allows 180,016 additions; the original study finds that case impossible because of about
+  25 seconds of blocked starts. That verdict depends on the input files and the crossing speed.
 
 ## Which algorithms are the original ones
 `Algorithm/original/` holds the author's own code, copied from photos. The 420 regional cases use it: contact times, the search, the conflict lists,
@@ -50,14 +52,14 @@ the integer solver, the adding-up of the limits, the final service check and the
     ../.venv/bin/python run_short.py 8                                              # short grid and ring; 8 = worker processes
     g++ -O3 -march=native -fopenmp -std=c++17 references.cpp -o /tmp/refs           # reference lattices: tilt, most planes, most positions, most satellites
     (for i in 15 30 45 60 75 90; do /tmp/refs $i 360 360 9584; done; /tmp/refs 46.2 2600 360 2600; /tmp/refs 98.186 2400 360 2400) > ../Data/references.txt
-    ./background.sh regional regional.log regional.py run 8                         # 420 regional cases (about 6 hours, 20 GB of work files)
+    ./background.sh regional regional.log regional.py run 8                         # 420 regional cases (about 3 hours, 20 GB of work files)
     ./background.sh net cases.log families.py run FAMILY,FAMILY 200 1               # the other 420, after the regional ones
     ./background.sh repeat repeat.log repeat.py                                     # better layouts for the repeating short-grid cases
     ../.venv/bin/python export.py && ../.venv/bin/python package.py                 # viewer data and zip
     ./background.sh diameter diameter.log diameter.py                               # widest corridor per window (paper Figure 7)
     ./test.sh                                                                       # all tests -> Data/test_report.txt
 
-Hard cases stop at a time limit, so a rerun can differ slightly. `regional.py` also reuses layouts from an earlier run in `Data/earlier`, after replaying them; 124 of the 252 layouts under C4 to C7 come from there.
+Hard cases stop at a time limit, so a rerun can differ slightly. `regional.py` also reuses layouts from an earlier run in `Data/earlier`, after replaying them; 3 of the 256 layouts under C4 to C7 come from there.
 `Data/regional_work` can be deleted once the regional cases are finished.
 
 Long runs continue where they stopped. `background.sh` keeps them together under 8 GB of memory, outside the desktop app.

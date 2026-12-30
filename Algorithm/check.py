@@ -20,6 +20,6 @@ for a in R:
         if a is not b and a["roster"] == b["roster"] and a["D"] <= b["D"] and a["rule"] <= b["rule"] and (a["w"] <= b["w"] or a["rule"] <= 5) and (b["rule"] >= 4 or a["rule"] == 1 or a["rule"] == b["rule"]): order(a, b)
 for f, keys in (("duration", None),):
     for short in (True, False):
-        L = sorted((c for c in C if c["family"] == f and ("short grid" in c["title"]) == short and "opening" not in c["title"] and c["title"].endswith(("s", "only"))), key=lambda c: c["support"]); L = [c for c in L if not short or "spacing only" in c["title"]]
+        L = sorted((c for c in C if c["family"] == f and ("short grid" in c["title"]) == short and "window" not in c["title"] and c["title"].endswith(("s", "only"))), key=lambda c: c["support"]); L = [c for c in L if not short or "spacing only" in c["title"]]
         for a, b in zip(L, L[1:]): order(a, b)
 print("cases", dict(collections.Counter(c["status"] for c in C))); print("errors", len(bad), *bad[:10], sep="\n  "); print("known improvements", len(better), *better[:8], sep="\n  "); assert not bad

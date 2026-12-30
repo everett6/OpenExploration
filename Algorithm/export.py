@@ -7,11 +7,11 @@ import datetime as dt
 from data import DATA, EPOCH, FR, JD, SITES, roster, tracks
 from attempts import COUNTRY, FULL, attempts
 import families as F, regional as G
-from patterns import R, MU, THETA0
+from patterns import R, MU, RISE, THETA0
 from run_short import PATHS
 
 VIEW = DATA.parent / "Visualization"; b64 = lambda b: base64.b64encode(b).decode()
-RULES = {1: "Spacing only", 2: "One opening each way in 72 h", 3: "One opening each way every day", 4: "Some site always open, each way", 5: "Plus a daily opening at every site", 6: "Separate sites", 7: "One common site"}
+RULES = {1: "Spacing only", 2: "Once", 3: "Daily", 4: "Any instant", 5: "Daily at every site", 6: "Separate-site", 7: "Same-site"}
 NAMES = dict(regional="Recurring access", short="Short access", ring="Single ring", reference="References", inclination="Inclinations", waiting="Waiting", outage="Outages", altitude="Altitude", direction="One direction", network="Networks", duration="Duration", cutoff="Cutoffs", backup="Backups")
 INCL = {1: "Polar only", 2: "All 92 tilts", 3: "Near-polar at 500 km", 4: "Polar at 500 km", 5: "Six published tilts", 6: "Mixed low, high and polar", 7: "Mixed, always seen from both poles"}
 clear = {}
@@ -52,13 +52,13 @@ def title(c):
     f = c["family"]; D = f'{c["D"]} km' if "D" in c else ""; r = f'{len(roster(c["roster"]))} sites' if "roster" in c else ""; w = f'{c["w"]} s' if "w" in c else ""
     way = {"in": "inward", "out": "outward", "common": "both ways", "spacing": "spacing only"}
     if f == "regional": return f'C{c["rule"]}, {D}, {r}, {w}'
-    if f == "short": return {"short_empty": "Empty sky", "short_traffic": "Traffic only"}.get(c["id"]) or f"{D}, " + (f'one {way[c["dir"]]} opening, {w}' if "dir" in c else {"continuous": "always one way open", "rolling": "30 s each way every 180 s", "both": "always open and every 180 s"}[c["rule"]])
-    if f == "ring": return ["Full ring", "After 10 s spacing checks", "After traffic screening", "Always one path open", "Always open, plus 30 s every 180 s"][c["stage"] - 1] if c["stage"] != 3 else "Traffic screened, one opening"
+    if f == "short": return {"short_empty": "Empty sky", "short_traffic": "Traffic only"}.get(c["id"]) or f"{D}, " + (f'one {way[c["dir"]]} window, {w}' if "dir" in c else {"continuous": "always one way open", "rolling": "30 s each way every 180 s", "both": "always open and every 180 s"}[c["rule"]])
+    if f == "ring": return ["Full ring", "After 10 s spacing checks", "After traffic screening", "Always one path open", "Always open, plus 30 s every 180 s"][c["stage"] - 1] if c["stage"] != 3 else "Traffic screened, one window"
     if f == "inclination": return INCL[c["study"]]
     if f == "reference": return {"mean": "44° illustration, 1,350 heights", "repeated": "98.186° illustration, 1,350 heights", "90eq": "90° ring, spacing of exactly 1° allowed"}.get(c["item"], f'{c["item"]}° lattice at 700 km')
     if f in ("waiting", "outage"): return f"{D}, {r}, {w} window" + (", one center closed" if f == "outage" else "")
     if f == "altitude": return f'C{c["rule"]}, {D}, from {c["low"]} km up'
-    if f == "direction": return f'{D}, {r}, one {way[c["dir"]]} opening'
+    if f == "direction": return f'{D}, {r}, one {way[c["dir"]]} window'
     if f == "network": return {"three": "3 sites", "countries": "China, Russia and US sites", "historical": "All 35 sites"}[c["net"]] + f', {"either way" if c["choice"] == "either" else "both ways"}, every {c["hours"]} h'
     if f == "duration": return f'{c["support"]:,} s' + (f', short grid, {way[c["dir"]]}' if "dir" in c else "")
     if f == "cutoff": return f'{c["support"]:,} s, ' + {"full": "full cohort", "at_or_before": "files dated at or before the start", "before": "files dated before the start"}[c["cohort"]]
@@ -103,7 +103,7 @@ def build():
         if f.stem not in done: f.unlink()                                      # layouts this script wrote earlier that no case uses now
     n365 = attempts(365)[0]; jd = 2451545.0; T = (EPOCH - dt.datetime(2000, 1, 1, 12)).total_seconds() / 86400
     g, L = np.radians((357.529 + .98560028 * T) % 360), 280.459 + .98564736 * T; lam = np.radians(L + 1.915 * np.sin(g) + .02 * np.sin(2 * g)); eps = np.radians(23.439 - 3.6e-7 * T)
-    meta = dict(epoch=EPOCH.isoformat() + "Z", theta0=THETA0, sun=[round(float(v), 6) for v in (np.cos(lam), np.cos(eps) * np.sin(lam), np.sin(eps) * np.sin(lam))], families=NAMES, rules=RULES, paths=PATHS,
+    meta = dict(epoch=EPOCH.isoformat() + "Z", theta0=THETA0, sun=[round(float(v), 6) for v in (np.cos(lam), np.cos(eps) * np.sin(lam), np.sin(eps) * np.sin(lam))], families=NAMES, rules=RULES, paths=PATHS, rise=RISE,
         sites=[dict(name=n, country=COUNTRY[s[0]], lat=s[1], lon=s[2], days=s[3], attempts=a) for s, n, a in zip(SITES, FULL, n365)])
     out = dict(meta=meta, cases=rows); (DATA / "catalog.json").write_text(json.dumps(out, indent=1)); (VIEW / "data.js").write_text("OE.catalog(" + json.dumps(out, separators=(",", ":")) + ");\n")
     print("status", dict(collections.Counter(r["status"] for r in rows)), "| unique layouts", len(done), f"{size/1e6:.0f} MB")

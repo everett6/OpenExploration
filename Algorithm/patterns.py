@@ -2,6 +2,7 @@
 import numpy as np
 
 R, MU, SID = 6378.135, 398600.8, 86164.0
+RISE = 0.58  # vertical speed of the spacecraft, km/s: 1,850 km in the 3,205 s of a Hohmann transfer. After a change, delete Data/screen and rebuild.
 THETA0 = 2.907237437512933
 # i, p, q, f, S0, S1, R0, R1, Sum
 _T = """

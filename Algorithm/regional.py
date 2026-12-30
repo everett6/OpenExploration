@@ -222,7 +222,7 @@ def main(workers):
         for c in high: assert low[c][0] <= high[c][0], (c, low[c], high[c][0])
     gap = lambda: sorted((c for c in high if low[c][0] < high[c][0]), key=lambda c: (c[0], c[2], c[3], c[1]))
     read(jobs); split(); spread(); log("after search:", len(zero) - len(high), "impossible,", len(high) - len(gap()), "exact,", len(gap()), "open")
-    old = [(c, json.loads(f.read_text())) for c in high for d in ("regional", "proof") for f in [OLD / d / f"{stem(c)}.json"] if f.exists()]; old = [(c, x) for c, x in old if "capacity" in x and total - x["capacity"] < high[c][0]]
+    old = [(c, json.loads(f.read_text())) for c in high for d in ("regional", "proof", "speed050/regional", "speed058_first/regional") for f in [OLD / d / f"{stem(c)}.json"] if f.exists()]; old = [(c, x) for c, x in old if "capacity" in x and total - x["capacity"] < high[c][0]]
     groups = defaultdict(list)                                                 # earlier layouts count only after the same replay, like the original refine()
     for c, x in old: groups[c[:2]].append((c, x["layout"], x["removed"], x["capacity"]))
     with pool(min(workers, 5)) as p:
@@ -238,22 +238,27 @@ def main(workers):
         for side in ("inner", "outer"):
             for b in ((0, 1, 2, 3, 4) if D in (10, 20) and side == "inner" else (0, 2, 3) if D in (10, 20) else (0,)):
                 asks[D, side, b][c] = [(len(roster(r)), d, w, WORK / f"{D}/rows-{side}-{b}-{len(roster(r))}-{d}-{w}.txt") for d in ((2,) if k == 7 else (0, 1))]
-    todo = []
+    todo = dict(inner=[], outer=[])
     for (D, side, b), g in asks.items():
         need = {q for v in g.values() for q in v if not q[3].exists()}
-        if need: todo.append(([WORK / "ranked", WORK / f"rank{b}", WORK / f"{D}/catalog-{side}.csv", WORK / f"{D}/add-{side}-{b}.csv"], WORK / f"{D}/rows-{side}-{b}-{len(need)}.log", "".join(f"{n} {d} {w} {f}\n" for n, d, w, f in sorted(need))))
-    with pool() as p:
-        for x in p.imap_unordered(call, todo): log("rows", *x)
+        if need: todo[side].append(([WORK / "ranked", WORK / f"rank{b}", WORK / f"{D}/catalog-{side}.csv", WORK / f"{D}/add-{side}-{b}.csv"], WORK / f"{D}/rows-{side}-{b}-{len(need)}.log", "".join(f"{n} {d} {w} {f}\n" for n, d, w, f in sorted(need))))
+    def rows(side):
+        with pool() as p:
+            for x in p.imap_unordered(call, todo[side]): log("rows", *x)
+    def clean(side):                                                           # row files are large: gone once their limits or designs are saved
+        for f in WORK.glob(f"*/rows-{side}-*"): f.unlink()
+    rows("inner")
     files = lambda c, side, b: [q[3] for q in asks[c[0], side, b][c]]
     jobs = [(c, 0, files(c, "inner", 0), 240) for c in gap() if c[2] > 3]
     for c, r, n, how in spare(saved, jobs, workers // 2, 5): log("limit", stem(c), n, how, "loss", high[c][0]); lower(c, n, "network charges")
     spread(); jobs = [(c, r, files(c, "inner", r), 240) for c in gap() if c[2] > 3 and c[0] in (10, 20) for r in (1, 2, 3, 4) if min(lay[2][1], high[c][0]) > branch[c].get(1, 0) or low[c][0] >= lay[2][1]]
     for c, r, n, how in spare(saved, jobs, workers // 2, 5): log("branch limit", stem(c), r, n, how); branch[c][r] = max(branch[c].get(r, 0), n)
-    split(); spread(); log("open", len(gap())); jobs = []
+    split(); spread(); log("open", len(gap())); jobs = []; clean("inner"); rows("outer")
     for c in gap():
         if c[2] > 3:
             for r in ((0, 2, 3) if c[0] in (10, 20) and high[c][0] > lay[2][1] else (0,)): d = WORK / f"{c[0]}/seed-{r}"; d.mkdir(exist_ok=True); jobs.append((c, r, files(c, "outer", r), 80, d / f"{stem(c)}.txt"))
     for x in spare(design, jobs, workers // 2, 3): log("row solver", stem(x[0]), *x[1:])
+    clean("outer")
     jobs2 = []
     for D in DS:
         for r in (0, 2, 3):

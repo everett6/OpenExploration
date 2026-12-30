@@ -27,7 +27,7 @@
 extern "C" int project(int64_t,const double*,const double*,double,double,double,double,int64_t*,int,int);
 using std::vector;
 static const double R=6378.135, MU=398600.8, SID=86164.0, TAU=2*M_PI;
-static double H=259200, AGE=3700, TEND=H+AGE, LOW=155, SPIN=TAU/SID; // regional clock; clock_() switches to the short grid
+static double H=259200, AGE=1850.0/RISE, TEND=H+AGE, LOW=155, SPIN=TAU/SID; // regional clock; clock_() switches to the short grid
 struct V3{double x,y,z;};
 static inline V3 operator-(V3 a,V3 b){return{a.x-b.x,a.y-b.y,a.z-b.z};}
 static inline double dot(V3 a,V3 b){return a.x*b.x+a.y*b.y+a.z*b.z;}
@@ -65,8 +65,8 @@ template<class P> static void crossing(const P&p,double ta,double tb,const Site&
     auto g=[&](double t){return rho2(t)-c*c;};
     double t1=g(ta)<=0?ta:edge(g,tm,ta),t2=g(tb)<=0?tb:edge(g,tm,tb);
     for(int dir=0;dir<2;dir++){ // 0 inward, 1 outward
-      auto lim=[&](double t,double&lo,double&hi){V3 x=p.pos(t);double h=dot(x,s.e(t)),w=2*std::sqrt(std::max(0.,c*c-(dot(x,x)-h*h)));
-        double a=dir?2*(h-R-LOW):2*(2005-h+R);lo=std::max(0.,a-w);hi=std::min(AGE,a+w);return lo<=hi;};
+      auto lim=[&](double t,double&lo,double&hi){V3 x=p.pos(t);double h=dot(x,s.e(t)),w=(1/RISE)*std::sqrt(std::max(0.,c*c-(dot(x,x)-h*h)));
+        double a=dir?(h-R-LOW)/RISE:(2005-h+R)/RISE;lo=std::max(0.,a-w);hi=std::min(AGE,a+w);return lo<=hi;};
       auto f1=[&](double t){double l,h;return lim(t,l,h)?t-h:INFINITY;};
       auto f2=[&](double t){double l,h;return lim(t,l,h)?l-t:INFINITY;};
       double lo=f1(argmin(f1,t1,t2,24)),hi=-f2(argmin(f2,t1,t2,24));
@@ -176,5 +176,5 @@ int64_t fixed(const double*q,int64_t base,const uint8_t*ok,const double*sites,in
 // Direct probe used by the tests: distance vehicle-to-mark
 double probe(const double*q,int k,int j,const double*site,int dir,double d,double a){
   int P=q[2],Q=q[3];Mark mk(q[0],q[1]*M_PI/180,TAU*k/P,TAU*(double(j)/Q-q[4]*k/(double(P)*Q)));Site S{cos(site[0]),sin(site[0]),site[1]+site[2]};
-  double t=d+a,r=R+(dir?LOW+.5*a:2005-.5*a);V3 e=S.e(t),x=mk.pos(t),z={x.x-r*e.x,x.y-r*e.y,x.z-r*e.z};return std::sqrt(dot(z,z));}
+  double t=d+a,r=R+(dir?LOW+RISE*a:2005-RISE*a);V3 e=S.e(t),x=mk.pos(t),z={x.x-r*e.x,x.y-r*e.y,x.z-r*e.z};return std::sqrt(dot(z,z));}
 }

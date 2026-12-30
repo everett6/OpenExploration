@@ -158,13 +158,13 @@
   /** Moving probe of the Crossing tab. Returns {time, at(age) -> [x, y, z] km, height(age)} or null. */
   OE.track = (row, site, out, meta) => {
     if (row.clock === "regional") {
-      const s = meta.sites[site], la = s.lat * RAD, height = a => out ? 155 + .5 * a : 2005 - .5 * a;
-      return { time: 3700, height, at: a => { const r = R + height(a), l = s.lon * RAD + meta.theta0 + TAU * a / OE.SIDEREAL; return [r * Math.cos(la) * Math.cos(l), r * Math.cos(la) * Math.sin(l), r * Math.sin(la)]; } };
+      const s = meta.sites[site], la = s.lat * RAD, height = a => out ? 155 + meta.rise * a : 2005 - meta.rise * a;
+      return { time: 1850 / meta.rise, height, at: a => { const r = R + height(a), l = s.lon * RAD + meta.theta0 + TAU * a / OE.SIDEREAL; return [r * Math.cos(la) * Math.cos(l), r * Math.cos(la) * Math.sin(l), r * Math.sin(la)]; } };
     }
-    if (row.clock === "short") { const height = a => out ? 495 + .5 * a : 2005 - .5 * a; return { time: 3020, height, at: a => [R + height(a), 0, 0] }; }
+    if (row.clock === "short") { const height = a => out ? 495 + meta.rise * a : 2005 - meta.rise * a; return { time: 1510 / meta.rise, height, at: a => [R + height(a), 0, 0] }; }
     if (row.clock === "ring") {
       const [al, be, v] = meta.paths[site], c = Math.cos(53 * RAD), s = Math.sin(53 * RAD), A = al * RAD, B = be * RAD, tilt = ([x, y, z]) => [x, c * y - s * z, s * y + c * z];
-      const P = tilt([Math.cos(A), Math.sin(A), 0]), Q = tilt([-Math.sin(A) * Math.cos(B), Math.cos(A) * Math.cos(B), Math.sin(B)]), height = a => 500 + .5 * (a - 10);
+      const P = tilt([Math.cos(A), Math.sin(A), 0]), Q = tilt([-Math.sin(A) * Math.cos(B), Math.cos(A) * Math.cos(B), Math.sin(B)]), height = a => 500 + meta.rise * (a - 10);
       return { time: 20, height, at: a => { const w = (a - 10) * v / (R + 500), r = R + height(a); return P.map((x, n) => r * (Math.cos(w) * x + Math.sin(w) * Q[n])); } };
     }
     return null;

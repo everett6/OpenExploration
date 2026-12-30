@@ -1,7 +1,7 @@
 """Compare the fast contact engine with brute force. Run: test_engine.py screen|marks SEED (one small slice per seed)."""
 import sys
 import numpy as np
-from patterns import R, MU, SID
+from patterns import R, MU, RISE, SID
 from data import tracks, site_array, JD, FR
 import engine as E
 
@@ -41,7 +41,7 @@ def test_marks():
     for g in rng.choice(len(m), 1):
         row = m[g]; q = int(row[3]); N = off[g+1]-off[g]; hits = E.marks(row, 0, np.ones(N, np.uint8), S)
         def near(h, d):  # smallest separation on departure d, vehicle age near the layer
-            a0 = 2*(row[0]-155) if h["dir"] else 2*(2005-row[0]); a = np.clip(np.linspace(a0-65, a0+65, 2601), 0, 3700)
+            a0 = (row[0]-155)/RISE if h["dir"] else (2005-row[0])/RISE; a = np.clip(np.linspace(a0-65, a0+65, 2601), 0, 1850/RISE)
             return min(E.probe(row, *divmod(int(h["id"]), q), S[h["site"]], d, x, h["dir"]) for x in a)
         inner, hits = hits[hits["ic"] > 3], hits[hits["ic"] < 4]; key = lambda x, i: set(zip(x["id"], x["site"], x["dir"], x["ic"] - i)); assert key(inner, 4) <= key(hits, 0)
         for h in rng.choice(hits, 12):
@@ -53,8 +53,8 @@ def test_marks():
             checked += 1
         for _ in range(40):  # completeness on random departures
             d = rng.uniform(0, 259200); s = rng.integers(len(S)); dr = rng.integers(2)
-            for a in np.arange(0, 3700.1, .5)[abs((155+.5*np.arange(0, 3700.1, .5) if dr else 2005-.5*np.arange(0, 3700.1, .5))-row[0]) <= 30][::2]:
-                r = R+(155+.5*a if dr else 2005-.5*a); lon = S[s, 1]+S[s, 2]+2*np.pi*(d+a)/SID; la = S[s, 0]
+            for a in (x := np.arange(0, 1850/RISE, .5))[abs((155+RISE*x if dr else 2005-RISE*x)-row[0]) <= 30][::2]:
+                r = R+(155+RISE*a if dr else 2005-RISE*a); lon = S[s, 1]+S[s, 2]+2*np.pi*(d+a)/SID; la = S[s, 0]
                 V = r*np.array([np.cos(la)*np.cos(lon), np.cos(la)*np.sin(lon), np.sin(la)])
                 for i in np.flatnonzero(((all_marks(row, d+a)-V)**2).sum(1) <= 30.01**2):
                     k = hits[(hits["id"] == i) & (hits["site"] == s) & (hits["dir"] == dr) & (hits["ic"] == 3)]

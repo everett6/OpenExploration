@@ -50,10 +50,10 @@ def playback(b):
     g.click("#play"); g.evaluate("(() => { const s = document.getElementById('slider'); s.value = 262890; s.dispatchEvent(new Event('input')); })()"); assert not g.evaluate(ST + ".playing") and t() == 262890
     g.select_option("#speed", "3600"); g.click("#play"); g.wait_for_timeout(300); assert t() == 262900 and not g.evaluate(ST + ".playing"); g.click("#rewind"); assert t() == 0
     g.click("#tabCross"); assert g.locator("#site option").count() == 22 and "Jiuquan" in g.locator("#site option:checked").inner_text()
-    for way, h in (("out", "1,155.0"), ("in", "1,005.0")):
+    for way, h in (("out", "1,315.0"), ("in", "845.0")):
         g.select_option("#way", way); g.evaluate("(() => { const s = document.getElementById('slider'); s.value = 2000; s.dispatchEvent(new Event('input')); })()"); g.wait_for_timeout(80); assert h in g.inner_text("#trip") and g.inner_text("#now") == "00:33:20", g.inner_text("#trip")
         for i in range(22): g.select_option("#site", index=i); g.wait_for_timeout(20); assert g.evaluate("(() => { const k = OE.app.state().crossing, S = OE.app.S; return [0, k.time / 2, k.time].every(a => S.project(k.at(a).map(x => x / OE.R))) })()"), (way, i)
-    g.select_option("#way", "out"); g.evaluate("(() => { const s = document.getElementById('slider'); s.value = 2000; s.dispatchEvent(new Event('input')); })()"); g.wait_for_timeout(80); g.screenshot(path=SHOT / "crossing.png"); g.select_option("#speed", "3600"); g.click("#cross"); g.wait_for_timeout(1500); assert t() == 3700 and "2,005.0" in g.inner_text("#trip"); assert not g.bad, g.bad
+    g.select_option("#way", "out"); g.evaluate("(() => { const s = document.getElementById('slider'); s.value = 2000; s.dispatchEvent(new Event('input')); })()"); g.wait_for_timeout(80); g.screenshot(path=SHOT / "crossing.png"); g.select_option("#speed", "3600"); g.click("#cross"); g.wait_for_timeout(1500); assert abs(t() - 1850 / .58) < 1e-6 and "2,005.0" in g.inner_text("#trip"); assert not g.bad, g.bad
     g = page(b, frag="#case=ref_mean"); g.click("#tabCross"); assert g.locator("#crossBox").is_hidden()
     g = page(b, frag="#case=ring_3"); g.click("#tabCross"); assert g.locator("#site option").count() == 3 and g.evaluate("OE.app.S.vehicle !== null"); assert not g.bad, g.bad
 

@@ -12,6 +12,7 @@
 namespace {
 using Tick = int64_t;
 constexpr Tick US = 1000000, END = 259200 * US;
+constexpr double SLOW = 1.0/RISE, TRIP = 1850.0/RISE;
 constexpr double INF = std::numeric_limits<double>::infinity();
 static_assert(std::numeric_limits<double>::is_iec559 &&
               std::numeric_limits<double>::digits == 53, "requires binary64");
@@ -161,7 +162,7 @@ bool close_enough(const Set& strict, Span possible) {
 // In these local seconds the absolute origin t0 is added only after rounding.
 // Distance squared = east^2 + north^2 + (d-d0)^2/4.
 I nominal(I t, I r, int dir) {
-    return t + (dir ? r-high : low-r)*2;
+    return t + (dir ? r-high : low-r)*SLOW;
 }
 
 struct Projection {
@@ -184,8 +185,8 @@ struct Projection {
         if (!(h > 0)) return;
         for (int d = 0; d < 2; ++d) if (mask & (1<<d)) {
             I c = nominal(t,x.r,d);
-            double a = std::max(t-3700,up(c.hi-2*h));
-            double b = std::min(t,down(c.lo+2*h));
+            double a = std::max(t-TRIP,up(c.hi-SLOW*h));
+            double b = std::min(t,down(c.lo+SLOW*h));
             if (a > b) continue;
             Tick lo = origin + Tick(std::ceil(up(a*US))) + 1;
             Tick hi = origin + Tick(std::floor(down(b*US))) - 1;
@@ -230,7 +231,7 @@ struct Projection {
         double min_s[2] = {INF,INF}, max_s[2] = {-INF,-INF};
         for (int i = 0; i <= 7; ++i) {
             I ti = I(l) + I(r-l)*i/7;
-            double pad = h > 0 ? up(2*(radius2 - c[i].e*e0 - c[i].n*n0).hi/h) : 0;
+            double pad = h > 0 ? up(SLOW*up((radius2 - c[i].e*e0 - c[i].n*n0).hi)/h) : 0;
             for (int d = 0; d < 2; ++d) if (mask & (1<<d)) {
                 I center = nominal(ti,c[i].r,d);
                 min_d[d] = std::min(min_d[d],center.lo);
@@ -244,8 +245,8 @@ struct Projection {
 
         int next = 0;
         for (int d = 0; d < 2; ++d) if (mask & (1<<d)) {
-            double a = std::max(l-3700,down(min_d[d]-2*hmax));
-            double b = std::min(r,up(max_d[d]+2*hmax));
+            double a = std::max(l-TRIP,down(min_d[d]-SLOW*hmax));
+            double b = std::min(r,up(max_d[d]+SLOW*hmax));
             if (h > 0) {
                 a = std::max(a,min_s[d]);
                 b = std::min(b,max_s[d]);

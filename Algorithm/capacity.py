@@ -33,5 +33,5 @@ if __name__ == "__main__":
     print("short grid spacing:", short)
     ring = np.load(S / "first_ring.npy"); print("ring marks clear to 5780 s (continuous):", int((ring > 5780).sum()))
     json.dump({"c1": int(b.sum()), "levels": b.tolist(), "curve": curve, "short": short}, open(S / "c1.json", "w"))
-    with get_context("fork").Pool(24) as p: h = np.concatenate(p.map(work, range(len(m)), chunksize=4))
+    with get_context("fork").Pool(12) as p: h = np.concatenate(p.map(work, range(len(m)), chunksize=4))
     np.save(S / "marks.npy", h); print("site-line intervals:", len(h))
